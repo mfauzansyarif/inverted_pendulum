@@ -1,0 +1,20 @@
+# Folder sementara berisi file duplikat, hapus manual
+_hapus/
+
+# Soal dan slide dari dosen (hapus baris ini kalau memang mau ikut di-push)
+docs/soal/
+
+# PlatformIO
+firmware/platformio/.pio/
+firmware/platformio/.vscode/
+
+# MATLAB
+*.asv
+*.mex*
+slprj/
+tmp.csv
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
