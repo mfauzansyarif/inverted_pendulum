@@ -133,7 +133,6 @@ fig_response_ol = gcf;        % ambil figure yang barusan dibuat
 waitfor(fig_response_ol);
 
 %% Simulasi dan Animasi 2D: Nonlinear vs Linear (dalam satu figure)
-% PART INI KE BAWAH DARI AI YAH, JANGAN DISEBARLUASKAN PLS FAUSAN DAN FACRI
 L_rod  = 2*l;
 cart_w = 0.08; cart_h = 0.04;
 t_anim = linspace(0, tspan(2), 150);
