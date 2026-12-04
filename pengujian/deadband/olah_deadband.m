@@ -4,7 +4,7 @@
 clear; clc; close all;
 addpath('..');
 
-Q_X = 2.5e-5;   % m/count, sama dengan config.h
+Q_X = 4.315e-5;   % m/count, sama dengan config.h
 files_pos = {'ramp_pos1.txt', 'ramp_pos2.txt', 'ramp_pos3.txt'};
 files_neg = {'ramp_neg1.txt', 'ramp_neg2.txt', 'ramp_neg3.txt'};
 

@@ -1,7 +1,7 @@
-% Tulis gain dan parameter ke include/gains.h
+% Tulis gain dan parameter ke firmware/arduino/arduino_pendulum/gains.h
 % Jalankan setelah Source_Code_Utama.m dan Source_Code_Tambahan.m
 
-fid = fopen(fullfile(fileparts(mfilename('fullpath')), 'include', 'gains.h'), 'w');
+fid = fopen(fullfile(fileparts(mfilename('fullpath')), '..', 'arduino', 'arduino_pendulum', 'gains.h'), 'w');
 f4  = '%.8ef, %.8ef, %.8ef, %.8ef';
 
 fprintf(fid, '#pragma once\n// Dibuat oleh export_gains.m (%s)\n', datestr(now));

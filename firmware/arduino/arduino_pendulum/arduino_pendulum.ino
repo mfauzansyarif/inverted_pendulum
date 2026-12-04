@@ -56,7 +56,7 @@ void setupPCNT(int i, int pin_a, int pin_b)
     pcnt_new_unit(&uc, &enc[i]);
 
     pcnt_glitch_filter_config_t fc = {};
-    fc.max_glitch_ns = 1000;
+    fc.max_glitch_ns = 10000;   // 10 us, saring glitch sinyal encoder
     pcnt_unit_set_glitch_filter(enc[i], &fc);
 
     pcnt_chan_config_t ca = {}, cb = {};
@@ -104,7 +104,7 @@ void setupPCNT(int i, int pin_a, int pin_b)
     c.neg_mode = PCNT_COUNT_DEC;
     pcnt_unit_config(&c);
 
-    pcnt_set_filter_value(enc[i], 100);
+    pcnt_set_filter_value(enc[i], 1023);   // ~12.8 us, saring glitch sinyal encoder
     pcnt_filter_enable(enc[i]);
     pcnt_counter_clear(enc[i]);
     pcnt_counter_resume(enc[i]);
@@ -285,7 +285,8 @@ void controlTask(void *)
         if (md != LOG && fabsf(x) > X_LIM) { stopAll("batas rel"); continue; }
 
         float u_sat = constrain(u, -vlim, vlim);
-        motorOut(md == RAMP ? u_sat : constrain(deadbandComp(u_sat), -V_PWM_FULL, V_PWM_FULL));
+        motorOut((md == RAMP || md == STEP) ? u_sat :   // uji open-loop: tanpa kompensasi deadband
+             constrain(deadbandComp(u_sat), -V_PWM_FULL, V_PWM_FULL));
 
         bool stab_on = md == STAB || (md == SWING && sw_mode == 1);
         if (sk == 2 && stab_on) observerUpdate(xh, x, th, u_sat);
