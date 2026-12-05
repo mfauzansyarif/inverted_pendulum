@@ -162,6 +162,7 @@ float swingupU(float x, float th, float xd, float thd)
 {
     float E   = 0.5f * P_J * thd * thd + P_M * P_G * P_L * (cosf(th) - 1);
     float a   = constrain(SW_KE * E * thd * cosf(th), -SW_APUMP, SW_APUMP);
+    if (E < 0 && fabsf(x) > X_SOFT && a * x > 0) a = 0;   // dekat batas: jangan memompa ke arah luar, biar penahan cart menarik ke tengah
     float xdd = constrain(a - SW_KX * x - SW_KV * xd, -SW_AMAX, SW_AMAX);
 
     float ml = P_M * P_L;
@@ -199,6 +200,7 @@ void controlTask(void *)
     float x_prev = 0, th_prev = 0, xd = 0, thd = 0;
     float xh[4] = {0};
     int sw_mode = 0;              // 0 swing-up, 1 stabilisasi
+    bool sw_lock = false;         // true: habis dilepas karena X_SOFT, tunggu pendulum jatuh dulu sebelum boleh ditangkap lagi
     bool first = true, dz_found = false;
     uint32_t k = 0, n_overrun = 0;
     char buf[160];
@@ -224,7 +226,7 @@ void controlTask(void *)
         x_now = x; th_now = th;
 
         if (req_start) {
-            k = 0; sw_mode = 0; first = true; dz_found = false;
+            k = 0; sw_mode = 0; sw_lock = false; first = true; dz_found = false;
             xh[0] = x; xh[1] = th; xh[2] = xh[3] = 0;
             Serial.println("t_ms,skema,mode,x,theta,xdot,thetadot,xh1,xh2,xh3,xh4,u_cmd,u_sat");
             digitalWrite(PIN_LED, HIGH);
@@ -268,7 +270,12 @@ void controlTask(void *)
             u = stabilize(sk, xh, x, th, xd, thd);
             break;
         case SWING:
-            if (sw_mode == 0 && fabsf(th) < SW_TH_SW) {
+            if (sw_mode == 1 && fabsf(x) > X_SOFT) {          // cart terlalu ke pinggir: lepas pendulum, swing-up lagi
+                sw_mode = 0; sw_lock = true;
+                Serial.printf("# lepas (x soft limit) t = %.3f s\n", k * TS);
+            }
+            if (sw_lock && fabsf(th) > SW_TH_RELOCK) sw_lock = false;
+            if (sw_mode == 0 && !sw_lock && fabsf(th) < SW_TH_SW && fabsf(x) < X_SOFT) {
                 sw_mode = 1;
                 xh[0] = x; xh[1] = th; xh[2] = xd; xh[3] = thd;
                 Serial.printf("# switch t = %.3f s\n", k * TS);

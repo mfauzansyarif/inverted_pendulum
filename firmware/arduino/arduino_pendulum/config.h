@@ -28,15 +28,17 @@
 #define U_DZ_POS       3.8f       // ~85% rata-rata ramp + (4.49 +- 0.61 V, 4 Des)
 #define U_DZ_NEG       3.1f       // ~85% rata-rata ramp - (3.65 +- 0.70 V, 4 Des)
 #define U_EPS          0.05f
-#define SIGN_U         (-1)       // (*)
+#define SIGN_U         (+1)       // (*)  // dibalik 5 Des: log T2 u+ -> x turun
 #define PWM_FREQ       1000       // L298N lambat, 20 kHz terlalu tinggi
 #define PWM_RES        10
 #define PWM_CH         0
 #define PWM_MAX        ((1 << PWM_RES) - 1)
 
 // Keselamatan
-#define X_LIM          0.12f      // rel antar switch ~0.285 m -> setengah 0.142 m, margin 2 cm
+#define X_LIM          0.135f     // 5 Des: sama dengan swing-up sukses pertama. Stopper fisik di -0.1205 / +0.1162 m, jadi batas ini praktis tidak pernah kepicu (stopper yang menahan cart)
 #define X_STEP_STOP    (0.9f * X_LIM)
+#define X_SOFT         1.0f       // 5 Des: soft limit DINONAKTIFKAN (1 m > rel), perilaku swing-up sama dengan versi awal. Isi 0.09f untuk mengaktifkan
+#define SW_TH_RELOCK   1.5708f    // setelah dilepas, boleh ditangkap lagi setelah |theta| > 90 deg (sudah jatuh)
 #define TH_STOP_DEG    30.0f
 
 #define VEL_LPF_A      1.0f       // 1 = tanpa filter (sama dengan simulasi)
